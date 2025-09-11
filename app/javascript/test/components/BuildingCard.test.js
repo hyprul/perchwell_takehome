@@ -51,7 +51,7 @@ describe('BuildingCard', () => {
       />
     );
 
-    fireEvent.click(screen.getByText('Edit'));
+    fireEvent.click(screen.getByText('✏️ Edit'));
     expect(mockOnEdit).toHaveBeenCalledWith(mockBuilding);
   });
 
@@ -64,7 +64,7 @@ describe('BuildingCard', () => {
       />
     );
 
-    fireEvent.click(screen.getByText('Delete'));
+    fireEvent.click(screen.getByText('🗑️ Delete'));
     expect(mockOnDelete).toHaveBeenCalledWith('1');
   });
 
@@ -79,7 +79,7 @@ describe('BuildingCard', () => {
       />
     );
 
-    fireEvent.click(screen.getByText('Delete'));
+    fireEvent.click(screen.getByText('🗑️ Delete'));
     expect(mockOnDelete).not.toHaveBeenCalled();
   });
 

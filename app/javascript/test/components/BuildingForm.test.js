@@ -7,6 +7,7 @@ import BuildingForm from '../../components/BuildingForm';
 jest.mock('../../services/buildingsAPI', () => ({
   createBuilding: jest.fn(),
   updateBuilding: jest.fn(),
+  getClientCustomFields: jest.fn(),
 }));
 
 import BuildingsAPI from '../../services/buildingsAPI';
@@ -25,6 +26,11 @@ describe('BuildingForm', () => {
     jest.clearAllMocks();
     BuildingsAPI.createBuilding.mockResolvedValue({ status: 'success' });
     BuildingsAPI.updateBuilding.mockResolvedValue({ status: 'success' });
+    BuildingsAPI.getClientCustomFields.mockResolvedValue([
+      { name: 'rock_wall_size', label: 'Rock Wall Size', type: 'number' },
+      { name: 'rock_wall_length', label: 'Rock Wall Length', type: 'number' },
+      { name: 'rock_type', label: 'Rock Type', type: 'enum', options: ['Limestone', 'Granite', 'Marble'] }
+    ]);
   });
 
   describe('Create Mode', () => {
@@ -37,8 +43,8 @@ describe('BuildingForm', () => {
         />
       );
 
-      expect(screen.getByText('Create New Building')).toBeInTheDocument();
-      expect(screen.getByText('Create Building')).toBeInTheDocument();
+      expect(screen.getByText('➕ Create New Building')).toBeInTheDocument();
+      expect(screen.getByText('✨ Create Building')).toBeInTheDocument();
     });
 
     it('shows custom fields when client is selected', async () => {
@@ -74,7 +80,7 @@ describe('BuildingForm', () => {
       );
 
       // Try to submit without filling required fields
-      await user.click(screen.getByText('Create Building'));
+      await user.click(screen.getByText('✨ Create Building'));
 
       expect(screen.getByText('Client is required')).toBeInTheDocument();
       expect(screen.getByText('Address is required')).toBeInTheDocument();
@@ -108,7 +114,7 @@ describe('BuildingForm', () => {
       await user.selectOptions(screen.getByDisplayValue('Select Rock Type'), 'Granite');
 
       // Submit the form
-      await user.click(screen.getByText('Create Building'));
+      await user.click(screen.getByText('✨ Create Building'));
 
       await waitFor(() => {
         expect(BuildingsAPI.createBuilding).toHaveBeenCalledWith({
@@ -144,10 +150,10 @@ describe('BuildingForm', () => {
       await user.type(screen.getAllByRole('textbox')[0], '123 Test St');
 
       // Submit the form
-      await user.click(screen.getByText('Create Building'));
+      await user.click(screen.getByText('✨ Create Building'));
 
       await waitFor(() => {
-        expect(screen.getByText('API Error')).toBeInTheDocument();
+        expect(screen.getByText('⚠️ API Error')).toBeInTheDocument();
       });
     });
   });
@@ -177,14 +183,14 @@ describe('BuildingForm', () => {
         />
       );
 
-      expect(screen.getByText('Edit Building')).toBeInTheDocument();
+      expect(screen.getByText('✏️ Edit Building')).toBeInTheDocument();
       expect(screen.getByDisplayValue('123 Existing St')).toBeInTheDocument();
       expect(screen.getByDisplayValue('Existing City')).toBeInTheDocument();
       expect(screen.getByDisplayValue('ES')).toBeInTheDocument();
       expect(screen.getByDisplayValue('54321')).toBeInTheDocument();
     });
 
-    it('prepopulates custom fields with existing values', () => {
+    it('prepopulates custom fields with existing values', async () => {
       render(
         <BuildingForm 
           building={mockBuilding}
@@ -194,10 +200,12 @@ describe('BuildingForm', () => {
         />
       );
 
-      // Check that custom fields are prepopulated
-      expect(screen.getByDisplayValue('15')).toBeInTheDocument(); // rock_wall_size
-      expect(screen.getByDisplayValue('25')).toBeInTheDocument(); // rock_wall_length
-      expect(screen.getByDisplayValue('Limestone')).toBeInTheDocument(); // rock_type
+      // Wait for custom fields to load and check that they are prepopulated
+      await waitFor(() => {
+        expect(screen.getByDisplayValue('15')).toBeInTheDocument(); // rock_wall_size
+        expect(screen.getByDisplayValue('25')).toBeInTheDocument(); // rock_wall_length
+        expect(screen.getByDisplayValue('Limestone')).toBeInTheDocument(); // rock_type
+      });
     });
 
     it('updates building when form is submitted', async () => {
@@ -217,7 +225,7 @@ describe('BuildingForm', () => {
       await user.type(screen.getAllByRole('textbox')[0], '456 Updated St');
 
       // Submit the form
-      await user.click(screen.getByText('Update Building'));
+      await user.click(screen.getByText('💾 Update Building'));
 
       await waitFor(() => {
         expect(BuildingsAPI.updateBuilding).toHaveBeenCalledWith('1', expect.objectContaining({
@@ -239,7 +247,7 @@ describe('BuildingForm', () => {
       />
     );
 
-    await user.click(screen.getByText('Cancel'));
+    await user.click(screen.getByText('❌ Cancel'));
     expect(mockOnCancel).toHaveBeenCalled();
   });
 });

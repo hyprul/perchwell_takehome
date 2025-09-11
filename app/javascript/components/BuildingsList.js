@@ -171,6 +171,17 @@ const BuildingsList = () => {
           </div>
         ) : (
           <div className="buildings-grid">
+            {/* If creating a new building, show the form at the beginning */}
+            {showForm && !editingBuilding && (
+              <BuildingForm
+                key="new-building-form"
+                building={null}
+                clients={clients}
+                onSave={handleFormSave}
+                onCancel={handleFormCancel}
+              />
+            )}
+            
             {buildings.map(building => {
               // If this building is being edited, show the form instead of the card
               if (editingBuilding && editingBuilding.id === building.id) {
@@ -195,17 +206,6 @@ const BuildingsList = () => {
                 />
               );
             })}
-            
-            {/* If creating a new building, show the form at the end */}
-            {showForm && !editingBuilding && (
-              <BuildingForm
-                key="new-building-form"
-                building={null}
-                clients={clients}
-                onSave={handleFormSave}
-                onCancel={handleFormCancel}
-              />
-            )}
           </div>
         )}
       </div>

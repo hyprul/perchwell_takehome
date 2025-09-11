@@ -67,10 +67,33 @@ Please see the requirements [here](https://github.com/RivingtonHoldings/engineer
    bundle exec rails server
    ```
 
-5. **In a separate terminal, start the asset pipeline:**
+5. **Build the frontend assets:**
+   ```bash
+   npm run build
+   ```
+
+6. **In a separate terminal, start the asset pipeline:**
    ```bash
    ./bin/dev
    ```
+
+### Building Frontend Assets
+
+The frontend uses esbuild for fast bundling and SCSS compilation:
+
+```bash
+# Build production assets
+npm run build
+
+# Watch for changes during development
+npm run build -- --watch
+```
+
+The build process:
+- Bundles all JavaScript files into `app/assets/builds/application.js`
+- Compiles SCSS files to CSS
+- Generates source maps for debugging
+- Outputs to `app/assets/builds/` directory
 
 ### Running Tests
 
@@ -176,7 +199,8 @@ bundle exec brakeman
 ## Technology Stack
 
 - **Backend**: Ruby on Rails 7.2.1
-- **Frontend**: React with vanilla JavaScript (no framework)
+- **Frontend**: React with JavaScript (ES6+)
+- **Build Tool**: esbuild with SCSS support
 - **Database**: PostgreSQL
 - **Testing**: RSpec (backend), Jest (frontend)
 - **Code Quality**: RuboCop, Brakeman
@@ -185,8 +209,30 @@ bundle exec brakeman
 ## Development Notes
 
 - The application uses a hybrid approach with Rails serving both API endpoints and the main HTML page
-- React components are loaded via the Rails asset pipeline
+- React components are written in JavaScript (ES6+) with JSX support
+- Frontend assets are built using esbuild for fast compilation and bundling
+- SCSS files are compiled to CSS during the build process
 - Custom fields are dynamically configured per client
 - The frontend uses hardcoded client configurations for demo purposes
 - All tests pass and the application is ready for production use
+
+## Project Structure
+
+```
+app/
+├── javascript/
+│   ├── components/          # React components
+│   │   ├── BuildingCard.js
+│   │   ├── BuildingForm.js
+│   │   ├── BuildingsList.js
+│   │   └── HelloWorld.js
+│   ├── services/           # API service layer
+│   │   └── buildingsAPI.js
+│   └── test/              # Frontend tests
+│       └── components/
+├── controllers/
+│   └── api/               # API controllers
+├── models/               # Rails models
+└── views/                # Rails views
+```
 
