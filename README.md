@@ -19,25 +19,20 @@ Please see the requirements [here](https://github.com/RivingtonHoldings/engineer
 
 #### Option 1: Using Docker (Recommended)
 
-1. **Start the database:**
+
+1. **Build the application:**
    ```bash
-   docker-compose up -d db
+   docker compose build
    ```
 
-2. **Install dependencies:**
+2. **Start the db and web in background:**
    ```bash
-   bundle install
-   npm install
+   docker-compose up -d 
    ```
-
+   
 3. **Set up the database:**
    ```bash
-   bundle exec rails db:create db:migrate db:seed
-   ```
-
-4. **Start the application:**
-   ```bash
-   docker-compose up
+   docker-compose exec web bundle exec rails db:create db:migrate db:seed
    ```
 
    The application will be available at `http://localhost:3000`
