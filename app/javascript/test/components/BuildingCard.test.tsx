@@ -5,12 +5,14 @@ import BuildingCard from '../../components/BuildingCard';
 
 describe('BuildingCard', () => {
   const mockBuilding = {
-    id: '1',
+    id: 1,
+    client_id: 1,
     client_name: 'test_client',
     address: '123 Test St',
     city: 'Test City',
     state: 'TS',
     zip_code: '12345',
+    custom_field_values: {"custom_field_1": "value1", "custom_field_2": "value2"},
     created_at: '2025-01-01T00:00:00.000Z',
     updated_at: '2025-01-01T00:00:00.000Z',
     custom_field_1: 'value1',
@@ -65,7 +67,7 @@ describe('BuildingCard', () => {
     );
 
     fireEvent.click(screen.getByText('🗑️ Delete'));
-    expect(mockOnDelete).toHaveBeenCalledWith('1');
+    expect(mockOnDelete).toHaveBeenCalledWith(1);
   });
 
   it('does not call onDelete when delete is cancelled', () => {
@@ -85,12 +87,14 @@ describe('BuildingCard', () => {
 
   it('handles buildings without custom fields', () => {
     const buildingWithoutCustomFields = {
-      id: '1',
+      id: 1,
+      client_id: 1,
       client_name: 'test_client',
       address: '123 Test St',
       city: 'Test City',
       state: 'TS',
       zip_code: '12345',
+      custom_field_values: {},
       created_at: '2025-01-01T00:00:00.000Z',
       updated_at: '2025-01-01T00:00:00.000Z'
     };

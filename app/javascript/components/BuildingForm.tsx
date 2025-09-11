@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import BuildingsAPI from '../services/buildingsAPI';
+import { BuildingFormProps, BuildingFormData, Client, CustomField } from '../types';
 
-const BuildingForm = ({ building, onSave, onCancel, clients }) => {
-  const [formData, setFormData] = useState({
+const BuildingForm: React.FC<BuildingFormProps> = ({ building, clients, onSave, onCancel }) => {
+  const [formData, setFormData] = useState<BuildingFormData>({
     client_id: '',
     address: '',
     city: '',
@@ -10,9 +11,9 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
     zip_code: '',
     custom_field_values: {}
   });
-  const [customFields, setCustomFields] = useState([]);
-  const [errors, setErrors] = useState({});
-  const [isLoading, setIsLoading] = useState(false);
+  const [customFields, setCustomFields] = useState<CustomField[]>([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   // Load custom fields when building changes (edit mode)
   useEffect(() => {
@@ -24,7 +25,7 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
         city: building.city || '',
         state: building.state || '',
         zip_code: building.zip_code || '',
-        custom_field_values: { ...building.custom_field_values }
+        custom_field_values: building.custom_field_values || {}
       });
       
       // Load custom fields for the client
@@ -49,7 +50,7 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
   }, [formData.client_id, building]);
 
   // Function to load custom fields from API
-  const loadCustomFields = async (clientId) => {
+  const loadCustomFields = async (clientId: number | string): Promise<void> => {
     try {
       const fields = await BuildingsAPI.getClientCustomFields(clientId);
       setCustomFields(fields);
@@ -59,7 +60,7 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
     }
   };
 
-  const handleInputChange = (e) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>): void => {
     const { name, value } = e.target;
     setFormData(prev => ({
       ...prev,
@@ -75,7 +76,7 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
     }
   };
 
-  const handleCustomFieldChange = (fieldName, value) => {
+  const handleCustomFieldChange = (fieldName: string, value: string): void => {
     setFormData(prev => ({
       ...prev,
       custom_field_values: {
@@ -85,8 +86,8 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
     }));
   };
 
-  const validateForm = () => {
-    const newErrors = {};
+  const validateForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
     
     if (!formData.client_id) newErrors.client_id = 'Client is required';
     if (!formData.address.trim()) newErrors.address = 'Address is required';
@@ -94,7 +95,8 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
     // Validate custom fields
     customFields.forEach(field => {
       const value = formData.custom_field_values[field.name];
-      if (field.type === 'number' && value && isNaN(parseFloat(value))) {
+      const fieldType = field.type || field.field_type;
+      if (fieldType === 'number' && value && isNaN(parseFloat(value))) {
         newErrors[field.name] = 'Must be a valid number';
       }
     });
@@ -103,7 +105,7 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     
     if (!validateForm()) {
@@ -122,16 +124,18 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
       onSave();
     } catch (error) {
       console.error('Error saving building:', error);
-      setErrors({ submit: error.message });
+      const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred';
+      setErrors({ submit: errorMessage });
     } finally {
       setIsLoading(false);
     }
   };
 
-  const renderCustomField = (field) => {
+  const renderCustomField = (field: CustomField): JSX.Element | null => {
     const value = formData.custom_field_values[field.name] || '';
+    const fieldType = field.type || field.field_type;
     
-    switch (field.type) {
+    switch (fieldType) {
       case 'number':
         return (
           <input
@@ -144,14 +148,15 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
         );
       
       case 'enum':
+        const options = field.options || (field.enum_values ? field.enum_values.split(',').map(v => v.trim()) : []);
         return (
           <select
             value={value}
             onChange={(e) => handleCustomFieldChange(field.name, e.target.value)}
             className="form-select"
           >
-            <option value="">Select {field.label}</option>
-            {field.options.map(option => (
+            <option value="">Select {field.label || field.name}</option>
+            {options.map(option => (
               <option key={option} value={option}>{option}</option>
             ))}
           </select>
@@ -251,7 +256,7 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
               {customFields.map(field => (
                 <div key={field.name} className="custom-field-group">
                   <label className="form-label">
-                    {field.label}
+                    {field.label || field.name}
                   </label>
                   {renderCustomField(field)}
                   {errors[field.name] && <div className="form-error">{errors[field.name]}</div>}

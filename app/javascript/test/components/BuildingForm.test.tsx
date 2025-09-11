@@ -12,11 +12,14 @@ jest.mock('../../services/buildingsAPI', () => ({
 
 import BuildingsAPI from '../../services/buildingsAPI';
 
+// Type the mocked functions
+const mockBuildingsAPI = BuildingsAPI as jest.Mocked<typeof BuildingsAPI>;
+
 describe('BuildingForm', () => {
   const mockClients = [
-    { id: 1, name: 'rock_walls_only' },
-    { id: 2, name: 'brick_walls_only' },
-    { id: 3, name: 'luxury_homes' }
+    { id: 1, name: 'rock_walls_only', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' },
+    { id: 2, name: 'brick_walls_only', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' },
+    { id: 3, name: 'luxury_homes', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' }
   ];
 
   const mockOnSave = jest.fn();
@@ -24,12 +27,41 @@ describe('BuildingForm', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    BuildingsAPI.createBuilding.mockResolvedValue({ status: 'success' });
-    BuildingsAPI.updateBuilding.mockResolvedValue({ status: 'success' });
-    BuildingsAPI.getClientCustomFields.mockResolvedValue([
-      { name: 'rock_wall_size', label: 'Rock Wall Size', type: 'number' },
-      { name: 'rock_wall_length', label: 'Rock Wall Length', type: 'number' },
-      { name: 'rock_type', label: 'Rock Type', type: 'enum', options: ['Limestone', 'Granite', 'Marble'] }
+    mockBuildingsAPI.createBuilding.mockResolvedValue({ data: {} as any, status: 200 });
+    mockBuildingsAPI.updateBuilding.mockResolvedValue({ data: {} as any, status: 200 });
+    mockBuildingsAPI.getClientCustomFields.mockResolvedValue([
+      { 
+        id: 1, 
+        client_id: 1, 
+        name: 'rock_wall_size', 
+        field_type: 'number',
+        label: 'Rock Wall Size', 
+        type: 'number',
+        created_at: '2023-01-01T00:00:00Z',
+        updated_at: '2023-01-01T00:00:00Z'
+      },
+      { 
+        id: 2, 
+        client_id: 1, 
+        name: 'rock_wall_length', 
+        field_type: 'number',
+        label: 'Rock Wall Length', 
+        type: 'number',
+        created_at: '2023-01-01T00:00:00Z',
+        updated_at: '2023-01-01T00:00:00Z'
+      },
+      { 
+        id: 3, 
+        client_id: 1, 
+        name: 'rock_type', 
+        field_type: 'enum',
+        label: 'Rock Type', 
+        type: 'enum', 
+        options: ['Limestone', 'Granite', 'Marble'],
+        enum_values: 'Limestone,Granite,Marble',
+        created_at: '2023-01-01T00:00:00Z',
+        updated_at: '2023-01-01T00:00:00Z'
+      }
     ]);
   });
 
@@ -135,7 +167,7 @@ describe('BuildingForm', () => {
 
     it('handles API errors', async () => {
       const user = userEvent.setup();
-      BuildingsAPI.createBuilding.mockRejectedValue(new Error('API Error'));
+      mockBuildingsAPI.createBuilding.mockRejectedValue(new Error('API Error'));
       
       render(
         <BuildingForm 
@@ -160,17 +192,16 @@ describe('BuildingForm', () => {
 
   describe('Edit Mode', () => {
     const mockBuilding = {
-      id: '1',
+      id: 1,
       client_id: 1,
+      client_name: 'rock_walls_only',
       address: '123 Existing St',
       city: 'Existing City',
       state: 'ES',
       zip_code: '54321',
-      custom_field_values: {
-        'rock_wall_size': '15',
-        'rock_wall_length': '25',
-        'rock_type': 'Limestone'
-      }
+      custom_field_values: {"rock_wall_size": "15", "rock_wall_length": "25", "rock_type": "Limestone"},
+      created_at: '2025-01-01T00:00:00.000Z',
+      updated_at: '2025-01-01T00:00:00.000Z'
     };
 
     it('renders edit form with existing data', () => {
@@ -228,7 +259,7 @@ describe('BuildingForm', () => {
       await user.click(screen.getByText('💾 Update Building'));
 
       await waitFor(() => {
-        expect(BuildingsAPI.updateBuilding).toHaveBeenCalledWith('1', expect.objectContaining({
+        expect(mockBuildingsAPI.updateBuilding).toHaveBeenCalledWith(1, expect.objectContaining({
           address: '456 Updated St'
         }));
         expect(mockOnSave).toHaveBeenCalled();

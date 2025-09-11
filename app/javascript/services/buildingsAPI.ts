@@ -1,9 +1,22 @@
 // API service functions for buildings
+import { Building, Client, CustomField, BuildingFormData, ApiResponse } from '../types';
+
 const API_BASE_URL = '/api';
+
+interface BuildingsResponse {
+  status: string;
+  buildings: Building[];
+  pagination: {
+    current_page: number;
+    total_pages: number;
+    total_count: number;
+    per_page: number;
+  };
+}
 
 class BuildingsAPI {
   // Fetch all buildings with pagination
-  static async getBuildings(page = 1, perPage = 10) {
+  static async getBuildings(page: number = 1, perPage: number = 10): Promise<BuildingsResponse> {
     try {
       const response = await fetch(`${API_BASE_URL}/buildings?page=${page}&per_page=${perPage}`);
       if (!response.ok) {
@@ -17,7 +30,7 @@ class BuildingsAPI {
   }
 
   // Fetch a single building by ID
-  static async getBuilding(id) {
+  static async getBuilding(id: number): Promise<ApiResponse<Building>> {
     try {
       const response = await fetch(`${API_BASE_URL}/buildings/${id}`);
       if (!response.ok) {
@@ -31,7 +44,7 @@ class BuildingsAPI {
   }
 
   // Create a new building
-  static async createBuilding(buildingData) {
+  static async createBuilding(buildingData: BuildingFormData): Promise<ApiResponse<Building>> {
     try {
       const response = await fetch(`${API_BASE_URL}/buildings`, {
         method: 'POST',
@@ -54,7 +67,7 @@ class BuildingsAPI {
   }
 
   // Update an existing building
-  static async updateBuilding(id, buildingData) {
+  static async updateBuilding(id: number, buildingData: BuildingFormData): Promise<ApiResponse<Building>> {
     try {
       const response = await fetch(`${API_BASE_URL}/buildings/${id}`, {
         method: 'PUT',
@@ -77,7 +90,7 @@ class BuildingsAPI {
   }
 
   // Delete a building
-  static async deleteBuilding(id) {
+  static async deleteBuilding(id: number): Promise<ApiResponse<void>> {
     try {
       const response = await fetch(`${API_BASE_URL}/buildings/${id}`, {
         method: 'DELETE',
@@ -95,16 +108,16 @@ class BuildingsAPI {
   }
 
   // Fetch clients for the form dropdown
-  static async getClients() {
+  static async getClients(): Promise<Client[]> {
     try {
       // For now, we'll use a hardcoded list since we don't have a clients endpoint
       // In a real app, this would be an API call
       return [
-        { id: 1, name: 'rock_walls_only' },
-        { id: 2, name: 'brick_walls_only' },
-        { id: 3, name: 'luxury_homes' },
-        { id: 4, name: 'commercial_properties' },
-        { id: 5, name: 'historic_buildings' }
+        { id: 1, name: 'rock_walls_only', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' },
+        { id: 2, name: 'brick_walls_only', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' },
+        { id: 3, name: 'luxury_homes', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' },
+        { id: 4, name: 'commercial_properties', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' },
+        { id: 5, name: 'historic_buildings', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' }
       ];
     } catch (error) {
       console.error('Error fetching clients:', error);
@@ -113,7 +126,7 @@ class BuildingsAPI {
   }
 
   // Fetch custom field configurations for a specific client
-  static async getClientCustomFields(clientId) {
+  static async getClientCustomFields(clientId: number | string): Promise<CustomField[]> {
     try {
       const response = await fetch(`${API_BASE_URL}/clients/${clientId}/custom_fields`);
       if (!response.ok) {

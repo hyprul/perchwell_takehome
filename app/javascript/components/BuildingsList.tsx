@@ -2,15 +2,23 @@ import React, { useState, useEffect } from 'react';
 import BuildingsAPI from '../services/buildingsAPI';
 import BuildingCard from './BuildingCard';
 import BuildingForm from './BuildingForm';
+import { Building, Client, BuildingsListProps } from '../types';
 
-const BuildingsList = () => {
-  const [buildings, setBuildings] = useState([]);
-  const [clients, setClients] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [showForm, setShowForm] = useState(false);
-  const [editingBuilding, setEditingBuilding] = useState(null);
-  const [pagination, setPagination] = useState({
+interface Pagination {
+  current_page: number;
+  total_pages: number;
+  total_count: number;
+  per_page: number;
+}
+
+const BuildingsList: React.FC<BuildingsListProps> = () => {
+  const [buildings, setBuildings] = useState<Building[]>([]);
+  const [clients, setClients] = useState<Client[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState<boolean>(false);
+  const [editingBuilding, setEditingBuilding] = useState<Building | null>(null);
+  const [pagination, setPagination] = useState<Pagination>({
     current_page: 1,
     total_pages: 1,
     total_count: 0,
@@ -23,7 +31,7 @@ const BuildingsList = () => {
     loadClients();
   }, []);
 
-  const loadBuildings = async (page = 1) => {
+  const loadBuildings = async (page: number = 1): Promise<void> => {
     try {
       setLoading(true);
       setError(null);
@@ -36,14 +44,15 @@ const BuildingsList = () => {
         setError('Failed to load buildings');
       }
     } catch (err) {
-      setError('Error loading buildings: ' + err.message);
+      const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred';
+      setError('Error loading buildings: ' + errorMessage);
       console.error('Error loading buildings:', err);
     } finally {
       setLoading(false);
     }
   };
 
-  const loadClients = async () => {
+  const loadClients = async (): Promise<void> => {
     try {
       const clientsData = await BuildingsAPI.getClients();
       setClients(clientsData);
@@ -52,44 +61,45 @@ const BuildingsList = () => {
     }
   };
 
-  const handleCreateBuilding = () => {
+  const handleCreateBuilding = (): void => {
     setEditingBuilding(null);
     setShowForm(true);
   };
 
-  const handleEditBuilding = (building) => {
+  const handleEditBuilding = (building: Building): void => {
     setEditingBuilding(building);
     setShowForm(true);
   };
 
-  const handleDeleteBuilding = async (buildingId) => {
+  const handleDeleteBuilding = async (buildingId: number): Promise<void> => {
     try {
       await BuildingsAPI.deleteBuilding(buildingId);
       // Reload buildings after deletion
       loadBuildings(pagination.current_page);
     } catch (err) {
-      setError('Error deleting building: ' + err.message);
+      const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred';
+      setError('Error deleting building: ' + errorMessage);
       console.error('Error deleting building:', err);
     }
   };
 
-  const handleFormSave = () => {
+  const handleFormSave = (): void => {
     setShowForm(false);
     setEditingBuilding(null);
     // Reload buildings after save
     loadBuildings(pagination.current_page);
   };
 
-  const handleFormCancel = () => {
+  const handleFormCancel = (): void => {
     setShowForm(false);
     setEditingBuilding(null);
   };
 
-  const handlePageChange = (newPage) => {
+  const handlePageChange = (newPage: number): void => {
     loadBuildings(newPage);
   };
 
-  const renderPagination = () => {
+  const renderPagination = (): JSX.Element | null => {
     if (pagination.total_pages <= 1) return null;
 
     const pages = [];

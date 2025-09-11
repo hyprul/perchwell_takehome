@@ -1,6 +1,7 @@
 import React from 'react';
+import { BuildingCardProps } from '../types';
 
-const BuildingCard = ({ building, onEdit, onDelete }) => {
+const BuildingCard: React.FC<BuildingCardProps> = ({ building, onEdit, onDelete }) => {
   const handleEdit = () => {
     onEdit(building);
   };

@@ -1,11 +1,12 @@
 // Entry point for the build script in your package.json
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import BuildingsList from './components/BuildingsList';
 
 document.addEventListener('DOMContentLoaded', () => {
   const node = document.getElementById('react-root');
   if (node) {
-    ReactDOM.render(<BuildingsList />, node);
+    const root = createRoot(node);
+    root.render(<BuildingsList />);
   }
 });
