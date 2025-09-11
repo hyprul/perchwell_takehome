@@ -1,21 +1,20 @@
 class Api::BuildingsController < ApplicationController
   protect_from_forgery with: :null_session
-  before_action :set_building, only: [:show, :update, :destroy]
+  before_action :set_building, only: [ :show, :update, :destroy ]
 
   # GET /api/buildings
   def index
     page = params[:page]&.to_i || 1
     per_page = params[:per_page]&.to_i || 10
     offset = (page - 1) * per_page
-    
+
     @buildings = Building.includes(:client, client: :custom_fields)
                         .limit(per_page)
                         .offset(offset)
-    
+
     total_count = Building.count
-    
     render json: {
-      status: 'success',
+      status: "success",
       buildings: @buildings.map { |building| building_json(building) },
       pagination: {
         current_page: page,
@@ -29,7 +28,7 @@ class Api::BuildingsController < ApplicationController
   # GET /api/buildings/:id
   def show
     render json: {
-      status: 'success',
+      status: "success",
       building: building_json(@building)
     }
   end
@@ -37,28 +36,29 @@ class Api::BuildingsController < ApplicationController
   # POST /api/buildings
   def create
     @building = Building.new(building_params)
-    
-    # Validate custom fields
-    custom_field_errors = @building.validate_custom_fields
-    if custom_field_errors.any?
-      render json: {
-        status: 'error',
-        message: 'Custom field validation failed',
-        errors: custom_field_errors
-      }, status: :unprocessable_entity
-      return
+    if @building.valid?
+      # Validate custom fields only if basic validation passes
+      custom_field_errors = @building.validate_custom_fields
+      if custom_field_errors.any?
+        render json: {
+          status: "error",
+          message: "Custom field validation failed",
+          errors: custom_field_errors
+        }, status: :unprocessable_entity
+        return
+      end
     end
 
     if @building.save
       render json: {
-        status: 'success',
-        message: 'Building created successfully',
+        status: "success",
+        message: "Building created successfully",
         building: building_json(@building)
       }, status: :created
     else
       render json: {
-        status: 'error',
-        message: 'Building creation failed',
+        status: "error",
+        message: "Building creation failed",
         errors: @building.errors.full_messages
       }, status: :unprocessable_entity
     end
@@ -67,28 +67,29 @@ class Api::BuildingsController < ApplicationController
   # PATCH/PUT /api/buildings/:id
   def update
     @building.assign_attributes(building_params)
-    
-    # Validate custom fields
-    custom_field_errors = @building.validate_custom_fields
-    if custom_field_errors.any?
-      render json: {
-        status: 'error',
-        message: 'Custom field validation failed',
-        errors: custom_field_errors
-      }, status: :unprocessable_entity
-      return
+    if @building.valid?
+      # Validate custom fields only if basic validation passes
+      custom_field_errors = @building.validate_custom_fields
+      if custom_field_errors.any?
+        render json: {
+          status: "error",
+          message: "Custom field validation failed",
+          errors: custom_field_errors
+        }, status: :unprocessable_entity
+        return
+      end
     end
 
     if @building.save
       render json: {
-        status: 'success',
-        message: 'Building updated successfully',
+        status: "success",
+        message: "Building updated successfully",
         building: building_json(@building)
       }
     else
       render json: {
-        status: 'error',
-        message: 'Building update failed',
+        status: "error",
+        message: "Building update failed",
         errors: @building.errors.full_messages
       }, status: :unprocessable_entity
     end
@@ -98,8 +99,8 @@ class Api::BuildingsController < ApplicationController
   def destroy
     @building.destroy
     render json: {
-      status: 'success',
-      message: 'Building deleted successfully'
+      status: "success",
+      message: "Building deleted successfully"
     }
   end
 
@@ -109,8 +110,8 @@ class Api::BuildingsController < ApplicationController
     @building = Building.find(params[:id])
   rescue ActiveRecord::RecordNotFound
     render json: {
-      status: 'error',
-      message: 'Building not found'
+      status: "error",
+      message: "Building not found"
     }, status: :not_found
   end
 

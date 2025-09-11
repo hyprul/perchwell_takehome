@@ -8,8 +8,7 @@ class CreateCustomFields < ActiveRecord::Migration[7.2]
 
       t.timestamps
     end
-    
-    add_index :custom_fields, [:client_id, :name], unique: true
+    add_index :custom_fields, [ :client_id, :name ], unique: true
     add_index :custom_fields, :field_type
   end
 end

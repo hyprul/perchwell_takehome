@@ -6,7 +6,7 @@ class Building < ApplicationRecord
 
   # Parse custom field values from JSON string
   def parsed_custom_field_values
-    @parsed_custom_field_values ||= JSON.parse(custom_field_values || '{}')
+    @parsed_custom_field_values ||= JSON.parse(custom_field_values || "{}")
   rescue JSON::ParserError
     {}
   end
@@ -25,20 +25,19 @@ class Building < ApplicationRecord
     errors = []
     client.custom_fields.each do |field|
       value = parsed_custom_field_values[field.name]
-      
       case field.field_type
-      when 'number'
+      when "number"
         if value.present? && !value.to_s.match?(/\A-?\d+(\.\d+)?\z/)
           errors << "#{field.name} must be a valid number"
         end
-      when 'enum'
+      when "enum"
         if value.present?
-          allowed_values = field.enum_values.split(',').map(&:strip)
+          allowed_values = field.enum_values.split(",").map(&:strip)
           unless allowed_values.include?(value)
             errors << "#{field.name} must be one of: #{allowed_values.join(', ')}"
           end
         end
-      when 'freeform'
+      when "freeform"
         # Freeform fields accept any string value
       end
     end

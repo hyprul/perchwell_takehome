@@ -8,6 +8,6 @@ class CustomField < ApplicationRecord
   private
 
   def enum_type?
-    field_type == 'enum'
+    field_type == "enum"
   end
 end

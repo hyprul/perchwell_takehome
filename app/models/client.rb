@@ -14,7 +14,7 @@ class Client < ApplicationRecord
     custom_fields.each_with_object({}) do |field, config|
       config[field.name] = {
         type: field.field_type,
-        enum_values: field.enum_values&.split(',')&.map(&:strip)
+        enum_values: field.enum_values&.split(",")&.map(&:strip)
       }
     end
   end

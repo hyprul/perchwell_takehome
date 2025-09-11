@@ -10,8 +10,7 @@ class CreateBuildings < ActiveRecord::Migration[7.2]
 
       t.timestamps
     end
-    
-    add_index :buildings, [:city, :state]
+    add_index :buildings, [ :city, :state ]
     add_index :buildings, :zip_code
   end
 end
