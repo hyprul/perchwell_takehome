@@ -101,15 +101,7 @@ const BuildingsList = () => {
         <button
           key={i}
           onClick={() => handlePageChange(i)}
-          style={{
-            padding: '8px 12px',
-            margin: '0 2px',
-            border: '1px solid #ddd',
-            backgroundColor: i === pagination.current_page ? '#007bff' : 'white',
-            color: i === pagination.current_page ? 'white' : '#333',
-            borderRadius: '4px',
-            cursor: 'pointer'
-          }}
+          className={`btn ${i === pagination.current_page ? 'btn-primary' : 'btn-secondary'}`}
         >
           {i}
         </button>
@@ -117,42 +109,28 @@ const BuildingsList = () => {
     }
 
     return (
-      <div style={{ textAlign: 'center', margin: '20px 0' }}>
-        <button
-          onClick={() => handlePageChange(pagination.current_page - 1)}
-          disabled={pagination.current_page === 1}
-          style={{
-            padding: '8px 12px',
-            margin: '0 2px',
-            border: '1px solid #ddd',
-            backgroundColor: 'white',
-            borderRadius: '4px',
-            cursor: pagination.current_page === 1 ? 'not-allowed' : 'pointer',
-            opacity: pagination.current_page === 1 ? 0.5 : 1
-          }}
-        >
-          Previous
-        </button>
+      <div className="pagination-container">
+        <div className="pagination-buttons">
+          <button
+            onClick={() => handlePageChange(pagination.current_page - 1)}
+            disabled={pagination.current_page === 1}
+            className="btn btn-secondary"
+          >
+            ← Previous
+          </button>
+          
+          {pages}
+          
+          <button
+            onClick={() => handlePageChange(pagination.current_page + 1)}
+            disabled={pagination.current_page === pagination.total_pages}
+            className="btn btn-secondary"
+          >
+            Next →
+          </button>
+        </div>
         
-        {pages}
-        
-        <button
-          onClick={() => handlePageChange(pagination.current_page + 1)}
-          disabled={pagination.current_page === pagination.total_pages}
-          style={{
-            padding: '8px 12px',
-            margin: '0 2px',
-            border: '1px solid #ddd',
-            backgroundColor: 'white',
-            borderRadius: '4px',
-            cursor: pagination.current_page === pagination.total_pages ? 'not-allowed' : 'pointer',
-            opacity: pagination.current_page === pagination.total_pages ? 0.5 : 1
-          }}
-        >
-          Next
-        </button>
-        
-        <div style={{ marginTop: '8px', fontSize: '14px', color: '#666' }}>
+        <div className="pagination-info">
           Page {pagination.current_page} of {pagination.total_pages} ({pagination.total_count} total buildings)
         </div>
       </div>
@@ -161,42 +139,27 @@ const BuildingsList = () => {
 
   if (loading && buildings.length === 0) {
     return (
-      <div style={{ textAlign: 'center', padding: '40px' }}>
-        <div>Loading buildings...</div>
+      <div className="loading-container">
+        <div className="loading-spinner">⏳ Loading buildings...</div>
       </div>
     );
   }
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h1 style={{ margin: 0, color: '#333' }}>Buildings Management</h1>
+    <div className="buildings-list">
+      <div className="buildings-list-header">
+        <h1 className="buildings-title">🏢 Buildings Management</h1>
         <button
           onClick={handleCreateBuilding}
-          style={{
-            backgroundColor: '#28a745',
-            color: 'white',
-            border: 'none',
-            padding: '10px 20px',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '16px'
-          }}
+          className="btn btn-add"
         >
-          + Create New Building
+          ➕ Create New Building
         </button>
       </div>
 
       {error && (
-        <div style={{
-          backgroundColor: '#f8d7da',
-          color: '#721c24',
-          padding: '12px',
-          borderRadius: '4px',
-          marginBottom: '20px',
-          border: '1px solid #f5c6cb'
-        }}>
-          {error}
+        <div className="error-message">
+          ⚠️ {error}
         </div>
       )}
 
@@ -209,14 +172,14 @@ const BuildingsList = () => {
         />
       )}
 
-      <div style={{ marginBottom: '20px' }}>
-        <h2>Buildings ({pagination.total_count})</h2>
+      <div className="buildings-content">
+        <h2 className="buildings-subtitle">Buildings ({pagination.total_count})</h2>
         {buildings.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
-            No buildings found. Create your first building!
+          <div className="empty-state">
+            🏗️ No buildings found. Create your first building!
           </div>
         ) : (
-          <div>
+          <div className="buildings-grid">
             {buildings.map(building => (
               <BuildingCard
                 key={building.id}

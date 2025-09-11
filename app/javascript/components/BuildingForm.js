@@ -155,13 +155,7 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
             step="any"
             value={value}
             onChange={(e) => handleCustomFieldChange(field.name, e.target.value)}
-            style={{
-              width: '100%',
-              padding: '8px',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              fontSize: '14px'
-            }}
+            className="form-input"
           />
         );
       
@@ -170,13 +164,7 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
           <select
             value={value}
             onChange={(e) => handleCustomFieldChange(field.name, e.target.value)}
-            style={{
-              width: '100%',
-              padding: '8px',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              fontSize: '14px'
-            }}
+            className="form-select"
           >
             <option value="">Select {field.label}</option>
             {field.options.map(option => (
@@ -191,13 +179,7 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
             type="text"
             value={value}
             onChange={(e) => handleCustomFieldChange(field.name, e.target.value)}
-            style={{
-              width: '100%',
-              padding: '8px',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              fontSize: '14px'
-            }}
+            className="form-input"
           />
         );
       
@@ -207,163 +189,114 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
   };
 
   return (
-    <div style={{
-      border: '1px solid #ddd',
-      borderRadius: '8px',
-      padding: '20px',
-      backgroundColor: '#f9f9f9',
-      margin: '20px 0'
-    }}>
-      <h2 style={{ marginTop: 0, color: '#333' }}>
-        {building ? 'Edit Building' : 'Create New Building'}
+    <div className="form-container">
+      <h2 className="form-title">
+        {building ? '✏️ Edit Building' : '➕ Create New Building'}
       </h2>
       
       <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: '16px' }}>
-          <label style={{ display: 'block', marginBottom: '4px', fontWeight: 'bold' }}>
-            Client *
+        <div className="form-group">
+          <label className="form-label">
+            🏢 Client *
           </label>
           <select
             name="client_id"
             value={formData.client_id}
             onChange={handleInputChange}
-            style={{
-              width: '100%',
-              padding: '8px',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              fontSize: '14px'
-            }}
+            className="form-select"
           >
             <option value="">Select a client</option>
             {clients.map(client => (
               <option key={client.id} value={client.id}>{client.name}</option>
             ))}
           </select>
-          {errors.client_id && <div style={{ color: 'red', fontSize: '12px', marginTop: '4px' }}>{errors.client_id}</div>}
+          {errors.client_id && <div className="form-error">{errors.client_id}</div>}
         </div>
 
-        <div style={{ marginBottom: '16px' }}>
-          <label style={{ display: 'block', marginBottom: '4px', fontWeight: 'bold' }}>
-            Address *
+        <div className="form-group">
+          <label className="form-label">
+            📍 Address *
           </label>
           <input
             type="text"
             name="address"
             value={formData.address}
             onChange={handleInputChange}
-            style={{
-              width: '100%',
-              padding: '8px',
-              border: '1px solid #ddd',
-              borderRadius: '4px',
-              fontSize: '14px'
-            }}
+            className="form-input"
           />
-          {errors.address && <div style={{ color: 'red', fontSize: '12px', marginTop: '4px' }}>{errors.address}</div>}
+          {errors.address && <div className="form-error">{errors.address}</div>}
         </div>
 
-        <div style={{ display: 'flex', gap: '16px', marginBottom: '16px' }}>
-          <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', marginBottom: '4px', fontWeight: 'bold' }}>City</label>
+        <div className="form-row">
+          <div className="form-group">
+            <label className="form-label">🏙️ City</label>
             <input
               type="text"
               name="city"
               value={formData.city}
               onChange={handleInputChange}
-              style={{
-                width: '100%',
-                padding: '8px',
-                border: '1px solid #ddd',
-                borderRadius: '4px',
-                fontSize: '14px'
-              }}
+              className="form-input"
             />
           </div>
-          <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', marginBottom: '4px', fontWeight: 'bold' }}>State</label>
+          <div className="form-group">
+            <label className="form-label">🗺️ State</label>
             <input
               type="text"
               name="state"
               value={formData.state}
               onChange={handleInputChange}
-              style={{
-                width: '100%',
-                padding: '8px',
-                border: '1px solid #ddd',
-                borderRadius: '4px',
-                fontSize: '14px'
-              }}
+              className="form-input"
             />
           </div>
-          <div style={{ flex: 1 }}>
-            <label style={{ display: 'block', marginBottom: '4px', fontWeight: 'bold' }}>Zip Code</label>
+          <div className="form-group">
+            <label className="form-label">📮 Zip Code</label>
             <input
               type="text"
               name="zip_code"
               value={formData.zip_code}
               onChange={handleInputChange}
-              style={{
-                width: '100%',
-                padding: '8px',
-                border: '1px solid #ddd',
-                borderRadius: '4px',
-                fontSize: '14px'
-              }}
+              className="form-input"
             />
           </div>
         </div>
 
         {customFields.length > 0 && (
-          <div style={{ marginBottom: '16px' }}>
-            <h3 style={{ marginBottom: '12px', color: '#333' }}>Custom Fields</h3>
-            {customFields.map(field => (
-              <div key={field.name} style={{ marginBottom: '12px' }}>
-                <label style={{ display: 'block', marginBottom: '4px', fontWeight: 'bold' }}>
-                  {field.label}
-                </label>
-                {renderCustomField(field)}
-                {errors[field.name] && <div style={{ color: 'red', fontSize: '12px', marginTop: '4px' }}>{errors[field.name]}</div>}
-              </div>
-            ))}
+          <div className="custom-fields-section">
+            <h3 className="custom-fields-title">⚙️ Custom Fields</h3>
+            <div className="custom-fields-grid">
+              {customFields.map(field => (
+                <div key={field.name} className="custom-field-group">
+                  <label className="form-label">
+                    {field.label}
+                  </label>
+                  {renderCustomField(field)}
+                  {errors[field.name] && <div className="form-error">{errors[field.name]}</div>}
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
         {errors.submit && (
-          <div style={{ color: 'red', marginBottom: '16px', padding: '8px', backgroundColor: '#ffe6e6', borderRadius: '4px' }}>
-            {errors.submit}
+          <div className="form-error form-error-general">
+            ⚠️ {errors.submit}
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: '12px' }}>
+        <div className="form-actions">
           <button
             type="submit"
             disabled={isLoading}
-            style={{
-              backgroundColor: '#007bff',
-              color: 'white',
-              border: 'none',
-              padding: '10px 20px',
-              borderRadius: '4px',
-              cursor: isLoading ? 'not-allowed' : 'pointer',
-              opacity: isLoading ? 0.6 : 1
-            }}
+            className="btn btn-success"
           >
-            {isLoading ? 'Saving...' : (building ? 'Update Building' : 'Create Building')}
+            {isLoading ? '⏳ Saving...' : (building ? '💾 Update Building' : '✨ Create Building')}
           </button>
           <button
             type="button"
             onClick={onCancel}
-            style={{
-              backgroundColor: '#6c757d',
-              color: 'white',
-              border: 'none',
-              padding: '10px 20px',
-              borderRadius: '4px',
-              cursor: 'pointer'
-            }}
+            className="btn btn-secondary"
           >
-            Cancel
+            ❌ Cancel
           </button>
         </div>
       </form>

@@ -16,70 +16,53 @@ const BuildingCard = ({ building, onEdit, onDelete }) => {
   const customFields = Object.keys(building).filter(key => !standardFields.includes(key));
 
   return (
-    <div style={{
-      border: '1px solid #ddd',
-      borderRadius: '8px',
-      padding: '16px',
-      margin: '8px 0',
-      backgroundColor: '#fff',
-      boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-    }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-        <h3 style={{ margin: 0, color: '#333' }}>{building.address}</h3>
-        <div>
+    <div className="building-card">
+      <div className="building-card-header">
+        <h3 className="building-address">{building.address}</h3>
+        <div className="building-actions">
           <button 
             onClick={handleEdit}
-            style={{
-              backgroundColor: '#007bff',
-              color: 'white',
-              border: 'none',
-              padding: '6px 12px',
-              borderRadius: '4px',
-              marginRight: '8px',
-              cursor: 'pointer'
-            }}
+            className="btn btn-primary"
           >
-            Edit
+            ✏️ Edit
           </button>
           <button 
             onClick={handleDelete}
-            style={{
-              backgroundColor: '#dc3545',
-              color: 'white',
-              border: 'none',
-              padding: '6px 12px',
-              borderRadius: '4px',
-              cursor: 'pointer'
-            }}
+            className="btn btn-danger"
           >
-            Delete
+            🗑️ Delete
           </button>
         </div>
       </div>
       
-      <div style={{ marginBottom: '8px' }}>
-        <strong>Client:</strong> {building.client_name}
-      </div>
-      
-      <div style={{ marginBottom: '8px' }}>
-        <strong>Location:</strong> {building.city}, {building.state} {building.zip_code}
-      </div>
-      
-      {customFields.length > 0 && (
-        <div>
-          <strong>Custom Fields:</strong>
-          <div style={{ marginTop: '8px' }}>
-            {customFields.map(fieldName => (
-              <div key={fieldName} style={{ marginBottom: '4px' }}>
-                <span style={{ fontWeight: 'bold' }}>{fieldName.replace(/_/g, ' ')}:</span> {building[fieldName] || 'N/A'}
-              </div>
-            ))}
-          </div>
+      <div className="building-info">
+        <div className="info-item">
+          <span className="info-label">🏢 Client:</span>
+          <span className="info-value">{building.client_name}</span>
         </div>
-      )}
-      
-      <div style={{ marginTop: '12px', fontSize: '12px', color: '#666' }}>
-        Created: {new Date(building.created_at).toLocaleDateString()}
+        
+        <div className="info-item">
+          <span className="info-label">📍 Location:</span>
+          <span className="info-value">{building.city}, {building.state} {building.zip_code}</span>
+        </div>
+        
+        {customFields.length > 0 && (
+          <div className="custom-fields-section">
+            <span className="info-label">⚙️ Custom Fields:</span>
+            <div className="custom-fields-grid">
+              {customFields.map(fieldName => (
+                <div key={fieldName} className="custom-field-item">
+                  <span className="custom-field-name">{fieldName.replace(/_/g, ' ')}:</span>
+                  <span className="custom-field-value">{building[fieldName] || 'N/A'}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        
+        <div className="building-meta">
+          <span className="created-date">📅 Created: {new Date(building.created_at).toLocaleDateString()}</span>
+        </div>
       </div>
     </div>
   );
