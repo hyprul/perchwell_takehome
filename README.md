@@ -77,7 +77,6 @@ Please see the requirements [here](https://github.com/RivingtonHoldings/engineer
 
 ### Building Frontend Assets
 
-The frontend uses esbuild for fast bundling and SCSS compilation with TypeScript support:
 
 ```bash
 # Build production assets
@@ -89,7 +88,6 @@ npm run build -- --watch
 
 The build process:
 - Bundles all TypeScript/JavaScript files into `app/assets/builds/application.js`
-- Compiles SCSS files to CSS
 - Generates source maps for debugging
 - Outputs to `app/assets/builds/` directory
 
@@ -204,7 +202,6 @@ bundle exec brakeman
 - The application uses a hybrid approach with Rails serving both API endpoints and the main HTML page
 - React components are written in TypeScript with JSX support
 - Frontend assets are built using esbuild for fast compilation and bundling
-- SCSS files are compiled to CSS during the build process
 - TypeScript declarations are included for SCSS imports
 - Custom fields are dynamically configured per client
 - The frontend uses hardcoded client configurations for demo purposes
@@ -219,12 +216,6 @@ The project uses TypeScript for type safety:
 - `app/javascript/types/scss.d.ts` - Type declarations for SCSS imports
 - All React components are written in TypeScript (.tsx files)
 
-### Styling
-- Components use `.module.scss` files for component-specific styles
-- Import styles as: `import styles from './Component.module.scss'`
-- Use classes as: `className={styles.className}`
-- Shared styles are in `app/javascript/styles/`
-- Note: CSS modules are not fully functional with current esbuild setup - styles are compiled but not scoped
 
 ## Project Structure
 
