@@ -14,35 +14,7 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
   const [errors, setErrors] = useState({});
   const [isLoading, setIsLoading] = useState(false);
 
-  // Custom field configurations for each client
-  const customFieldConfigs = {
-    1: [ // rock_walls_only
-      { name: 'rock_wall_size', type: 'number', label: 'Rock Wall Size' },
-      { name: 'rock_wall_length', type: 'number', label: 'Rock Wall Length' },
-      { name: 'rock_type', type: 'enum', label: 'Rock Type', options: ['Granite', 'Limestone', 'Sandstone', 'Marble'] }
-    ],
-    2: [ // brick_walls_only
-      { name: 'brick_color', type: 'freeform', label: 'Brick Color' },
-      { name: 'brick_count', type: 'number', label: 'Brick Count' },
-      { name: 'brick_pattern', type: 'enum', label: 'Brick Pattern', options: ['Running Bond', 'Flemish Bond', 'English Bond', 'Stack Bond'] }
-    ],
-    3: [ // luxury_homes
-      { name: 'pool_size', type: 'number', label: 'Pool Size' },
-      { name: 'interior_design_style', type: 'enum', label: 'Interior Design Style', options: ['Modern', 'Traditional', 'Contemporary', 'Mediterranean'] },
-      { name: 'amenities', type: 'freeform', label: 'Amenities' }
-    ],
-    4: [ // commercial_properties
-      { name: 'floor_count', type: 'number', label: 'Floor Count' },
-      { name: 'parking_spaces', type: 'number', label: 'Parking Spaces' },
-      { name: 'property_type', type: 'enum', label: 'Property Type', options: ['Office', 'Retail', 'Warehouse', 'Mixed-Use'] }
-    ],
-    5: [ // historic_buildings
-      { name: 'year_built', type: 'number', label: 'Year Built' },
-      { name: 'architectural_style', type: 'enum', label: 'Architectural Style', options: ['Victorian', 'Colonial', 'Art Deco', 'Gothic Revival'] },
-      { name: 'historical_significance', type: 'freeform', label: 'Historical Significance' }
-    ]
-  };
-
+  // Load custom fields when building changes (edit mode)
   useEffect(() => {
     if (building) {
       // Editing existing building
@@ -57,14 +29,15 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
       
       // Load custom fields for the client
       if (building.client_id) {
-        setCustomFields(customFieldConfigs[building.client_id] || []);
+        loadCustomFields(building.client_id);
       }
     }
   }, [building]);
 
+  // Load custom fields when client changes (create mode)
   useEffect(() => {
     if (formData.client_id) {
-      setCustomFields(customFieldConfigs[formData.client_id] || []);
+      loadCustomFields(formData.client_id);
       // Only reset custom field values when creating a new building (not editing)
       if (!building) {
         setFormData(prev => ({
@@ -74,6 +47,17 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
       }
     }
   }, [formData.client_id, building]);
+
+  // Function to load custom fields from API
+  const loadCustomFields = async (clientId) => {
+    try {
+      const fields = await BuildingsAPI.getClientCustomFields(clientId);
+      setCustomFields(fields);
+    } catch (error) {
+      console.error('Error loading custom fields:', error);
+      setCustomFields([]);
+    }
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;

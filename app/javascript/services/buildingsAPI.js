@@ -111,6 +111,21 @@ class BuildingsAPI {
       throw error;
     }
   }
+
+  // Fetch custom field configurations for a specific client
+  static async getClientCustomFields(clientId) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/clients/${clientId}/custom_fields`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      return data.custom_fields;
+    } catch (error) {
+      console.error('Error fetching client custom fields:', error);
+      throw error;
+    }
+  }
 }
 
 export default BuildingsAPI;

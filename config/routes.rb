@@ -3,6 +3,11 @@ Rails.application.routes.draw do
   # API routes
   namespace :api do
     resources :buildings, only: [ :index, :show, :create, :update, :destroy ]
+    resources :clients, only: [] do
+      member do
+        get :custom_fields
+      end
+    end
   end
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
