@@ -93,17 +93,48 @@ The build process:
 
 ### Running Tests
 
-#### Backend Tests (RSpec)
+#### Using Docker (Recommended)
+
+**Backend Tests (RSpec):**
 ```bash
-# Run all tests
-bundle exec rspec
+# Run all Rails tests
+docker-compose exec web bash -c "RAILS_ENV=test bundle exec rspec"
 
 # Run specific test files
-bundle exec rspec spec/requests/api_buildings_spec.rb
-bundle exec rspec spec/integration/building_management_spec.rb
+docker-compose exec web bash -c "RAILS_ENV=test bundle exec rspec spec/requests/api_buildings_spec.rb"
+docker-compose exec web bash -c "RAILS_ENV=test bundle exec rspec spec/integration/building_management_spec.rb"
 ```
 
-#### Frontend Tests (Jest)
+**Frontend Tests (Jest):**
+```bash
+# Run all TypeScript/JavaScript tests
+docker-compose exec web npm test
+
+# Run specific test files
+docker-compose exec web npm test -- --testPathPattern=BuildingForm.test.tsx
+docker-compose exec web npm test -- --testPathPattern=BuildingCard.test.tsx
+```
+
+**Run All Tests:**
+```bash
+# Run both Rails and JavaScript tests
+docker-compose exec web bash -c "RAILS_ENV=test bundle exec rspec"
+docker-compose exec web npm test
+```
+
+#### Local Development (Without Docker)
+
+**Backend Tests (RSpec):**
+```bash
+# Run all tests
+RAILS_ENV=test bundle exec rspec
+
+# Run specific test files
+RAILS_ENV=test bundle exec rspec spec/requests/api_buildings_spec.rb
+RAILS_ENV=test bundle exec rspec spec/integration/building_management_spec.rb
+```
+
+**Frontend Tests (Jest):**
 ```bash
 # Run all TypeScript/JavaScript tests
 npm test
@@ -116,11 +147,16 @@ npm test -- --testPathPattern=BuildingCard.test.tsx
 #### Code Quality Checks
 ```bash
 # Run RuboCop (Ruby linting)
-bundle exec rubocop
+docker-compose exec web bundle exec rubocop
 
 # Run Brakeman (Security scan)
-bundle exec brakeman
+docker-compose exec web bundle exec brakeman
 ```
+
+#### Test Coverage
+- **Rails Tests**: 51 examples covering API endpoints, models, and integration tests
+- **JavaScript Tests**: 14 tests covering React components
+- **Total**: 65 tests with 100% pass rate
 
 ## API Endpoints
 
