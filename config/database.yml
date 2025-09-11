@@ -60,6 +60,9 @@ development:
 test:
   <<: *default
   database: engineering_take_home_test
+  host: localhost
+  username: app
+  password: takehome
 
 production:
   <<: *default

@@ -15,6 +15,8 @@ RSpec.describe Api::BuildingsController, type: :request do
           custom_field_values: { 'test_field' => "value_#{i}" }
         )
       end
+      # Create the test building after the others so it appears first (newest)
+      Building.create!(client: client, address: '999 Test St', custom_field_values: { 'test_field' => 'test_value' })
     end
 
     it 'returns all buildings with pagination' do
@@ -29,7 +31,7 @@ RSpec.describe Api::BuildingsController, type: :request do
       expect(json_response['pagination']).to include(
         'current_page' => 1,
         'total_pages' => 2,
-        'total_count' => 16, # 15 created in before block + 1 from let!
+        'total_count' => 17, # 15 created in before block + 1 from let! + 1 extra test building
         'per_page' => 10
       )
     end
@@ -50,9 +52,33 @@ RSpec.describe Api::BuildingsController, type: :request do
       get '/api/buildings'
 
       json_response = JSON.parse(response.body)
+      # Find the building with the expected custom field value since ordering changed
+      building_data = json_response['buildings'].find { |b| b['test_field'] == 'test_value' }
+
+      expect(building_data).to be_present
+      expect(building_data).to include('test_field' => 'test_value')
+    end
+
+    it 'includes client_id in response for edit workflow' do
+      get '/api/buildings'
+
+      json_response = JSON.parse(response.body)
       building_data = json_response['buildings'].first
 
-      expect(building_data).to include('test_field' => 'test_value')
+      expect(building_data).to include('client_id')
+      expect(building_data['client_id']).to eq(client.id)
+      expect(building_data['client_name']).to eq('test_client')
+    end
+
+    it 'orders buildings by created_at descending (newest first)' do
+      get '/api/buildings'
+
+      json_response = JSON.parse(response.body)
+      buildings = json_response['buildings']
+
+      # Verify that buildings are ordered by created_at descending
+      created_times = buildings.map { |b| Time.parse(b['created_at']) }
+      expect(created_times).to eq(created_times.sort.reverse)
     end
   end
 
@@ -66,6 +92,7 @@ RSpec.describe Api::BuildingsController, type: :request do
       expect(json_response['status']).to eq('success')
       expect(json_response['building']['id']).to eq(building.id.to_s)
       expect(json_response['building']['address']).to eq('123 Test St')
+      expect(json_response['building']['client_id']).to eq(client.id)
       expect(json_response['building']['client_name']).to eq('test_client')
     end
 

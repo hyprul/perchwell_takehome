@@ -9,6 +9,7 @@ class Api::BuildingsController < ApplicationController
     offset = (page - 1) * per_page
 
     @buildings = Building.includes(:client, client: :custom_fields)
+                        .order(created_at: :desc)
                         .limit(per_page)
                         .offset(offset)
 
@@ -122,6 +123,7 @@ class Api::BuildingsController < ApplicationController
   def building_json(building)
     {
       id: building.id.to_s,
+      client_id: building.client_id,
       client_name: building.client.name,
       address: building.address,
       city: building.city,
