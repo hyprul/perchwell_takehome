@@ -130,7 +130,8 @@ class Api::BuildingsController < ApplicationController
       state: building.state,
       zip_code: building.zip_code,
       created_at: building.created_at,
-      updated_at: building.updated_at
+      updated_at: building.updated_at,
+      custom_field_values: building.parsed_custom_field_values
     }.merge(building.parsed_custom_field_values)
   end
 end

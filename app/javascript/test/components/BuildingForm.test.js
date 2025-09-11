@@ -184,6 +184,22 @@ describe('BuildingForm', () => {
       expect(screen.getByDisplayValue('54321')).toBeInTheDocument();
     });
 
+    it('prepopulates custom fields with existing values', () => {
+      render(
+        <BuildingForm 
+          building={mockBuilding}
+          clients={mockClients}
+          onSave={mockOnSave}
+          onCancel={mockOnCancel}
+        />
+      );
+
+      // Check that custom fields are prepopulated
+      expect(screen.getByDisplayValue('15')).toBeInTheDocument(); // rock_wall_size
+      expect(screen.getByDisplayValue('25')).toBeInTheDocument(); // rock_wall_length
+      expect(screen.getByDisplayValue('Limestone')).toBeInTheDocument(); // rock_type
+    });
+
     it('updates building when form is submitted', async () => {
       const user = userEvent.setup();
       

@@ -70,6 +70,16 @@ RSpec.describe Api::BuildingsController, type: :request do
       expect(building_data['client_name']).to eq('test_client')
     end
 
+    it 'includes custom_field_values property for edit workflow' do
+      get '/api/buildings'
+
+      json_response = JSON.parse(response.body)
+      building_data = json_response['buildings'].first
+
+      expect(building_data).to include('custom_field_values')
+      expect(building_data['custom_field_values']).to be_a(Hash)
+    end
+
     it 'orders buildings by created_at descending (newest first)' do
       get '/api/buildings'
 

@@ -54,13 +54,18 @@ const BuildingForm = ({ building, onSave, onCancel, clients }) => {
         zip_code: building.zip_code || '',
         custom_field_values: { ...building.custom_field_values }
       });
+      
+      // Load custom fields for the client
+      if (building.client_id) {
+        setCustomFields(customFieldConfigs[building.client_id] || []);
+      }
     }
   }, [building]);
 
   useEffect(() => {
     if (formData.client_id) {
       setCustomFields(customFieldConfigs[formData.client_id] || []);
-      // Reset custom field values when client changes
+      // Only reset custom field values when creating a new building (not editing)
       if (!building) {
         setFormData(prev => ({
           ...prev,

@@ -11,8 +11,8 @@ const BuildingCard = ({ building, onEdit, onDelete }) => {
     }
   };
 
-  // Extract custom fields (exclude standard fields)
-  const standardFields = ['id', 'client_name', 'address', 'city', 'state', 'zip_code', 'created_at', 'updated_at'];
+  // Extract custom fields (exclude standard fields and custom_field_values object)
+  const standardFields = ['id', 'client_id', 'client_name', 'address', 'city', 'state', 'zip_code', 'created_at', 'updated_at', 'custom_field_values'];
   const customFields = Object.keys(building).filter(key => !standardFields.includes(key));
 
   return (
