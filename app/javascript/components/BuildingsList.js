@@ -163,15 +163,6 @@ const BuildingsList = () => {
         </div>
       )}
 
-      {showForm && (
-        <BuildingForm
-          building={editingBuilding}
-          clients={clients}
-          onSave={handleFormSave}
-          onCancel={handleFormCancel}
-        />
-      )}
-
       <div className="buildings-content">
         <h2 className="buildings-subtitle">Buildings ({pagination.total_count})</h2>
         {buildings.length === 0 ? (
@@ -180,14 +171,41 @@ const BuildingsList = () => {
           </div>
         ) : (
           <div className="buildings-grid">
-            {buildings.map(building => (
-              <BuildingCard
-                key={building.id}
-                building={building}
-                onEdit={handleEditBuilding}
-                onDelete={handleDeleteBuilding}
+            {buildings.map(building => {
+              // If this building is being edited, show the form instead of the card
+              if (editingBuilding && editingBuilding.id === building.id) {
+                return (
+                  <BuildingForm
+                    key={`form-${building.id}`}
+                    building={editingBuilding}
+                    clients={clients}
+                    onSave={handleFormSave}
+                    onCancel={handleFormCancel}
+                  />
+                );
+              }
+              
+              // Otherwise show the building card
+              return (
+                <BuildingCard
+                  key={building.id}
+                  building={building}
+                  onEdit={handleEditBuilding}
+                  onDelete={handleDeleteBuilding}
+                />
+              );
+            })}
+            
+            {/* If creating a new building, show the form at the end */}
+            {showForm && !editingBuilding && (
+              <BuildingForm
+                key="new-building-form"
+                building={null}
+                clients={clients}
+                onSave={handleFormSave}
+                onCancel={handleFormCancel}
               />
-            ))}
+            )}
           </div>
         )}
       </div>
