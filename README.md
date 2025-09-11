@@ -1,6 +1,6 @@
 # Perchwell Engineering Take-Home
 
-Welcome to the Perchwell take-home assignment! This is a Rails 7 application with a React frontend for managing buildings with custom fields.
+Welcome to the Perchwell take-home assignment! This is a Rails 7 application with a React frontend (TypeScript) for managing buildings with custom fields.
 
 ## Requirements
 
@@ -11,7 +11,7 @@ Please see the requirements [here](https://github.com/RivingtonHoldings/engineer
 ### Prerequisites
 
 - Ruby 3.3.5
-- Node.js (for JavaScript dependencies)
+- Node.js (for TypeScript/JavaScript dependencies)
 - Docker and Docker Compose
 - PostgreSQL (via Docker)
 
@@ -59,7 +59,7 @@ Please see the requirements [here](https://github.com/RivingtonHoldings/engineer
    ```bash
    export DB_USERNAME=app
    export DB_PASSWORD=takehome
-   bundle exec rails db:create db:migrate db:seed RAILS_ENV=development
+   bundle exec rails db:create db:migrate db:seed
    ```
 
 4. **Start the Rails server:**
@@ -79,7 +79,7 @@ Please see the requirements [here](https://github.com/RivingtonHoldings/engineer
 
 ### Building Frontend Assets
 
-The frontend uses esbuild for fast bundling and SCSS compilation:
+The frontend uses esbuild for fast bundling and SCSS compilation with TypeScript support:
 
 ```bash
 # Build production assets
@@ -90,7 +90,7 @@ npm run build -- --watch
 ```
 
 The build process:
-- Bundles all JavaScript files into `app/assets/builds/application.js`
+- Bundles all TypeScript/JavaScript files into `app/assets/builds/application.js`
 - Compiles SCSS files to CSS
 - Generates source maps for debugging
 - Outputs to `app/assets/builds/` directory
@@ -99,27 +99,22 @@ The build process:
 
 #### Backend Tests (RSpec)
 ```bash
-# Set up test database
-export DB_USERNAME=app
-export DB_PASSWORD=takehome
-bundle exec rails db:create db:migrate RAILS_ENV=test
-
-# Run all tests
-bundle exec rspec
+# Run all tests (environment variables are required)
+DB_USERNAME=app DB_PASSWORD=takehome bundle exec rspec
 
 # Run specific test files
-bundle exec rspec spec/requests/api_buildings_spec.rb
-bundle exec rspec spec/integration/building_management_spec.rb
+DB_USERNAME=app DB_PASSWORD=takehome bundle exec rspec spec/requests/api_buildings_spec.rb
+DB_USERNAME=app DB_PASSWORD=takehome bundle exec rspec spec/integration/building_management_spec.rb
 ```
 
 #### Frontend Tests (Jest)
 ```bash
-# Run all JavaScript tests
+# Run all TypeScript/JavaScript tests
 npm test
 
 # Run specific test files
-npm test -- --testPathPattern=BuildingForm.test.js
-npm test -- --testPathPattern=BuildingCard.test.js
+npm test -- --testPathPattern=BuildingForm.test.tsx
+npm test -- --testPathPattern=BuildingCard.test.tsx
 ```
 
 #### Code Quality Checks
@@ -199,7 +194,7 @@ bundle exec brakeman
 ## Technology Stack
 
 - **Backend**: Ruby on Rails 7.2.1
-- **Frontend**: React with JavaScript (ES6+)
+- **Frontend**: React with TypeScript
 - **Build Tool**: esbuild with SCSS support
 - **Database**: PostgreSQL
 - **Testing**: RSpec (backend), Jest (frontend)
@@ -209,25 +204,48 @@ bundle exec brakeman
 ## Development Notes
 
 - The application uses a hybrid approach with Rails serving both API endpoints and the main HTML page
-- React components are written in JavaScript (ES6+) with JSX support
+- React components are written in TypeScript with JSX support
 - Frontend assets are built using esbuild for fast compilation and bundling
 - SCSS files are compiled to CSS during the build process
+- TypeScript declarations are included for SCSS imports
 - Custom fields are dynamically configured per client
 - The frontend uses hardcoded client configurations for demo purposes
 - All tests pass and the application is ready for production use
+- Database environment variables (`DB_USERNAME` and `DB_PASSWORD`) are required for development and testing
+
+## TypeScript Setup
+
+The project uses TypeScript for type safety:
+
+### TypeScript Configuration
+- `tsconfig.json` - Main TypeScript configuration
+- `app/javascript/types/scss.d.ts` - Type declarations for SCSS imports
+- All React components are written in TypeScript (.tsx files)
+
+### Styling
+- Components use `.module.scss` files for component-specific styles
+- Import styles as: `import styles from './Component.module.scss'`
+- Use classes as: `className={styles.className}`
+- Shared styles are in `app/javascript/styles/`
+- Note: CSS modules are not fully functional with current esbuild setup - styles are compiled but not scoped
 
 ## Project Structure
 
 ```
 app/
 ├── javascript/
-│   ├── components/          # React components
-│   │   ├── BuildingCard.js
-│   │   ├── BuildingForm.js
-│   │   ├── BuildingsList.js
-│   │   └── HelloWorld.js
+│   ├── components/          # React components (TypeScript)
+│   │   ├── BuildingCard.tsx
+│   │   ├── BuildingForm.tsx
+│   │   ├── BuildingsList.tsx
+│   │   └── HelloWorld.tsx
 │   ├── services/           # API service layer
-│   │   └── buildingsAPI.js
+│   │   └── buildingsAPI.ts
+│   ├── styles/            # Shared styles
+│   │   └── buttons.module.scss
+│   ├── types/             # TypeScript type definitions
+│   │   ├── index.ts
+│   │   └── scss.d.ts
 │   └── test/              # Frontend tests
 │       └── components/
 ├── controllers/
