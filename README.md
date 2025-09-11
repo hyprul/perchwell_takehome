@@ -57,8 +57,6 @@ Please see the requirements [here](https://github.com/RivingtonHoldings/engineer
 
 3. **Set up the database:**
    ```bash
-   export DB_USERNAME=app
-   export DB_PASSWORD=takehome
    bundle exec rails db:create db:migrate db:seed
    ```
 
@@ -99,12 +97,12 @@ The build process:
 
 #### Backend Tests (RSpec)
 ```bash
-# Run all tests (environment variables are required)
-DB_USERNAME=app DB_PASSWORD=takehome bundle exec rspec
+# Run all tests
+bundle exec rspec
 
 # Run specific test files
-DB_USERNAME=app DB_PASSWORD=takehome bundle exec rspec spec/requests/api_buildings_spec.rb
-DB_USERNAME=app DB_PASSWORD=takehome bundle exec rspec spec/integration/building_management_spec.rb
+bundle exec rspec spec/requests/api_buildings_spec.rb
+bundle exec rspec spec/integration/building_management_spec.rb
 ```
 
 #### Frontend Tests (Jest)
@@ -211,7 +209,6 @@ bundle exec brakeman
 - Custom fields are dynamically configured per client
 - The frontend uses hardcoded client configurations for demo purposes
 - All tests pass and the application is ready for production use
-- Database environment variables (`DB_USERNAME` and `DB_PASSWORD`) are required for development and testing
 
 ## TypeScript Setup
 
