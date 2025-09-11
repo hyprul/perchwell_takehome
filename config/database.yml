@@ -1,4 +1,4 @@
-# PostgreSQL. Versions 9.3 and up are supported.
+docker # PostgreSQL. Versions 9.3 and up are supported.
 #
 # Install the pg driver:
 #   gem install pg
@@ -26,7 +26,6 @@ default: &default
 development:
   <<: *default
   database: engineering_take_home_development
-  host: localhost
 
   # Schema search path. The server defaults to $user,public
   #schema_search_path: myapp,sharedapp,public
@@ -43,7 +42,6 @@ development:
 test:
   <<: *default
   database: engineering_take_home_test
-  host: localhost
 
 production:
   <<: *default
