@@ -3,7 +3,7 @@ Rails.application.routes.draw do
   # API routes
   namespace :api do
     resources :buildings, only: [ :index, :show, :create, :update, :destroy ]
-    resources :clients, only: [:index] do
+    resources :clients, only: [ :index ] do
       member do
         get :custom_fields
       end

@@ -11,7 +11,7 @@ class Api::ClientsController < ApplicationController
         updated_at: client.updated_at
       }
     end
-    
+
     render json: {
       status: "success",
       clients: clients

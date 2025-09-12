@@ -27,7 +27,7 @@ Please see the requirements [here](https://github.com/RivingtonHoldings/engineer
 
 2. **Start the db and web in background:**
    ```bash
-   docker-compose up -d 
+   docker-compose up
    ```
    
 3. **Set up the database:**
