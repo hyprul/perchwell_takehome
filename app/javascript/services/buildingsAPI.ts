@@ -110,15 +110,12 @@ class BuildingsAPI {
   // Fetch clients for the form dropdown
   static async getClients(): Promise<Client[]> {
     try {
-      // For now, we'll use a hardcoded list since we don't have a clients endpoint
-      // In a real app, this would be an API call
-      return [
-        { id: 1, name: 'rock_walls_only', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' },
-        { id: 2, name: 'brick_walls_only', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' },
-        { id: 3, name: 'luxury_homes', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' },
-        { id: 4, name: 'commercial_properties', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' },
-        { id: 5, name: 'historic_buildings', created_at: '2023-01-01T00:00:00Z', updated_at: '2023-01-01T00:00:00Z' }
-      ];
+      const response = await fetch(`${API_BASE_URL}/clients`);
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const data = await response.json();
+      return data.clients;
     } catch (error) {
       console.error('Error fetching clients:', error);
       throw error;

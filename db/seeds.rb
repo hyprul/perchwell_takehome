@@ -3,16 +3,21 @@ Building.destroy_all
 CustomField.destroy_all
 Client.destroy_all
 
-# Create clients
-clients = [
-  { name: "rock_walls_only" },
-  { name: "brick_walls_only" },
-  { name: "luxury_homes" },
-  { name: "commercial_properties" },
-  { name: "historic_buildings" }
+# Generate random client IDs
+random_ids = (1000..9999).to_a.sample(5)
+
+# Create clients with random IDs
+clients_data = [
+  { id: random_ids[0], name: "rock_walls_only" },
+  { id: random_ids[1], name: "brick_walls_only" },
+  { id: random_ids[2], name: "luxury_homes" },
+  { id: random_ids[3], name: "commercial_properties" },
+  { id: random_ids[4], name: "historic_buildings" }
 ]
 
-created_clients = clients.map { |client_data| Client.create!(client_data) }
+created_clients = clients_data.map { |client_data| Client.create!(client_data) }
+
+puts "Created clients with IDs: #{random_ids.join(', ')}"
 
 # Create custom fields for each client
 custom_fields_data = [
