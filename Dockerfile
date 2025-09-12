@@ -22,6 +22,7 @@ USER ruby
 
 # Copy and install Ruby dependencies
 COPY --chown=ruby:ruby Gemfile* ./
+ENV BUNDLE_PATH="/home/ruby/.bundle"
 RUN bundle install -j4 --retry=3
 
 # Copy and install Node.js dependencies
@@ -35,7 +36,7 @@ ENV RAILS_ENV="${RAILS_ENV}" \
     NODE_ENV="${NODE_ENV}" \
     PATH="/app/node_modules/.bin:/home/ruby/.local/bin:$PATH" \
     USER="ruby" \
-    BUNDLE_PATH="/app/vendor/bundle"
+    BUNDLE_PATH="/home/ruby/.bundle"
 
 # Copy application code
 COPY --chown=ruby:ruby . .
